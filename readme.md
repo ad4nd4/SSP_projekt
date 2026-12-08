@@ -8,14 +8,25 @@ Korzystamy z `os-ken` (3.1.1) jako kontrolera SDN (Python), a z `mininet` jako e
 
 # Uruchomienie
 Budowane na Linux Mint:
-1. Jednorazowo: `sudo apt update && sudo apt install -y mininet openvswitch-switch python3-venv`
+1. Jednorazowo: `sudo apt update && sudo apt install -y mininet openvswitch-switch python3-venv xterm hping3 nmap wireshark-common tshark wget tcpdump net-tools iproute2`
 2. Każdorazowo, gdy brakuje venva: `cd ./src && ./setup.sh`
 3. Do odpalenia kontrolera *osken*: `./run_controller.sh </path/to/controller.py>` -- należy to zrobić przed odpaleniem emulacji sieci, w jednym terminalu (lub z `&`)
 4. Do odpalenia emulatora *mininet* z topologią: `./run_topo.sh` \[wymaga sudo] -- warto odpalić w drugim terminalu
+  - Ten skrypt przekazuje wszystkie argumenty do wywołania skryptu `topo.py` tworzącego topologię mininet:
+    - `--xterms`: odpal terminale `xterm` dla wszystkich stacji i przełączników w topologii
 
 # Topologia
 
 ![Rysunek wstępnej topologii](./docs/sdn_topo1.png)
+
+# Generowanie ruchu
+
+Każda ze stacji w powyższej topologii (tj. `h1`, `h2`, `srv` i `atk`), podczas inicjalizacji w funkcji `run()` w `topo.py`, wywołuje dedykowany skrypt bashowy (z katalogu `src/traffic_gen`):
+- stacja `srv`, tj. serwer HTTP, uruchamia skrypt `srv_setup_and_run.sh`, w którym następuje generowanie losowych plików o określonych nazwach i wielkościach do "pobierania" przez klientów, a następnie uruchamia serwer pythonowy HTTP do tego właśnie celu;
+- stacje `h1` i `h2` wywołują `client.sh` podając adres IP serwera `srv` oraz swój hostname, ewentualnie także czas trwania -- ten skrypt symuluje zachowanie normalnego, "bezpiecznego", klienta w sieci, który pobiera pliki z serwera poprzez `wget`;
+- stacja `atk` woła skrypt `attacker.sh`, która symuluje zachowanie atakującego w trzech testowych scenariuszach: atak `synflood`, atak `wgetflood` oraz skanowanie portów `scan`. Np. zachowanie dla `synflood` dobrze widać w Wiresharku na `s1`.
+
+Każdy ze wspomnianych skryptów wypisuje (lub, docelowo, będzie wypisywać) logi, które zapisywane są na urządzeniu hostującym, a które są/będą użyteczne w monitorowaiu zachowania stacji.
 
 # Skład zespołu
 - Agnieszka Dańda
